@@ -1,4 +1,3 @@
-
 /* USER CODE BEGIN Header */
 /**
   ******************************************************************************
@@ -92,45 +91,55 @@ int main(void)
 
   /* Infinite loop */
   /* USER CODE BEGIN WHILE */
-  void clearAllClock(){
-  	  for(int i=4; i< 16; i++)
-  		  HAL_GPIO_WritePin(GPIOA, GPIO_PIN_0 << i, GPIO_PIN_RESET);
-    }
+  int hour = 1, minute = 0, second = 0;
 
-//    void setNumberOnClock(int num){
-//  	  if( num <0 || num >11) return;
-//  	  for(int i=4; i< 16; i++){
-//  		  if(i == num+4) HAL_GPIO_WritePin(GPIOA, GPIO_PIN_0 << i, GPIO_PIN_SET);
-//  		  else HAL_GPIO_WritePin(GPIOA, GPIO_PIN_0 << i, GPIO_PIN_RESET);
-//  	  }
-//  	  HAL_Delay(1000);
-//    }
+  // Hàm tính id LED cho phút (0 → 11, tương ứng với các mức phút: 0-4, 5-9, ..., 55-59)
+  int get_minute_led(int minute) {
+      int id = minute / 5;
+      return (id == 0) ? 12 : id; // LED 12 sáng khi minute trong [0-4]
+  }
 
-    void clearNumberOnClock(int num){
-  	  if( num <0 || num >11) return;
-  	  	  for(int i=4; i< 16; i++){
-  	  		  HAL_GPIO_WritePin(GPIOA, GPIO_PIN_0 << i, GPIO_PIN_SET);
-  	  	  }
-  	  	  int i = num+3;
-  	  	HAL_GPIO_WritePin(GPIOA, GPIO_PIN_0 << i, GPIO_PIN_RESET);
-  	  	  HAL_Delay(1000);
-    }
+  // Hàm bật LED cho giờ, phút, giây
+  void display_time(int hour, int minute, int second) {
+      // Tắt tất cả LED
+      for (int i = 4; i <= 15; i++) {
+          HAL_GPIO_WritePin(GPIOA, GPIO_PIN_0 << i, GPIO_PIN_RESET);
+      }
 
+      // Bật LED cho giờ (PA4 đến PA15, tương ứng với giờ 1-12)
+      HAL_GPIO_WritePin(GPIOA, GPIO_PIN_0 << (hour + 3), GPIO_PIN_SET);
 
-    while (1)
-    {
-      /* USER CODE END WHILE */
-  	  for(int i=4; i< 16; i++){
-  		  HAL_GPIO_WritePin(GPIOA, GPIO_PIN_0 << i, GPIO_PIN_SET);
-  		  HAL_Delay(1000);
-  	  }
+      // Bật LED cho phút
+      int id_minute = get_minute_led(minute);
+      HAL_GPIO_WritePin(GPIOA, GPIO_PIN_0 << (id_minute + 3), GPIO_PIN_SET);
 
-  //	  setNumberOnClock(3);
-  	  clearNumberOnClock(3);
-  	  clearAllClock();
-  	  HAL_Delay(1000);
-      /* USER CODE BEGIN 3 */
-    }
+      // Bật LED nhấp nháy cho giây
+      HAL_GPIO_WritePin(GPIOA, GPIO_PIN_0 << (second % 12 + 4), GPIO_PIN_SET);
+      HAL_Delay(50);
+      HAL_GPIO_WritePin(GPIOA, GPIO_PIN_0 << (second % 12 + 4), GPIO_PIN_RESET);
+      HAL_Delay(50);
+  }
+
+  while (1)
+  {
+      // Cập nhật thời gian và hiển thị
+      display_time(hour, minute, second);
+
+      // Tăng giây
+      second++;
+      if (second >= 60) {
+          second = 0;
+          minute++;
+          if (minute >= 60) {
+              minute = 0;
+              hour++;
+              if (hour > 12) hour = 1;
+          }
+      }
+    /* USER CODE END WHILE */
+
+    /* USER CODE BEGIN 3 */
+  }
   /* USER CODE END 3 */
 }
 
@@ -196,7 +205,6 @@ static void MX_GPIO_Init(void)
   GPIO_InitStruct.Pull = GPIO_NOPULL;
   GPIO_InitStruct.Speed = GPIO_SPEED_FREQ_LOW;
   HAL_GPIO_Init(GPIOA, &GPIO_InitStruct);
-
 }
 
 /* USER CODE BEGIN 4 */
