@@ -91,28 +91,34 @@ int main(void)
 
   /* Infinite loop */
   /* USER CODE BEGIN WHILE */
-  HAL_GPIO_WritePin(GPIOA, RED_1_Pin, GPIO_PIN_SET);
-  HAL_GPIO_WritePin(GPIOA, GREEN_2_Pin, GPIO_PIN_SET);
+
+  void display7SEG(int num) {
+        // Mã LED 7 đoạn dạng cathode chung (0 = bật, 1 = tắt)
+        uint8_t segNumber[10] = {
+            0xC0, // 0
+            0xF9, // 1
+            0xA4, // 2
+            0xB0, // 3
+            0x99, // 4
+            0x92, // 5
+            0x82, // 6
+            0xF8, // 7
+            0x80, // 8
+            0x90  // 9
+        };
+
+        // Lần lượt ghi tín hiệu ra 7 chân tương ứng A -> G
+        // Giả sử các chân nối với GPIOB PIN_0 đến PIN_6
+        for (int i = 0; i < 7; ++i)
+           HAL_GPIO_WritePin(GPIOB, GPIO_PIN_0 << i, (segNumber[num] >> i) & 0x01 ? GPIO_PIN_SET : GPIO_PIN_RESET);
+    }
+  int counter =0;
   while (1)
   {
-	  HAL_Delay(3000);
-	  HAL_GPIO_TogglePin(GPIOA, GREEN_2_Pin);
-	  HAL_GPIO_TogglePin(GPIOA, YELLOW_2_Pin);
-	  HAL_Delay(2000);
-	  HAL_GPIO_TogglePin(GPIOA, RED_1_Pin);
-	  HAL_GPIO_TogglePin(GPIOA, YELLOW_2_Pin);
-	  HAL_GPIO_TogglePin(GPIOA, GREEN_1_Pin);
-	  HAL_GPIO_TogglePin(GPIOA, RED_2_Pin);
-	  HAL_Delay(3000);
-	  HAL_GPIO_TogglePin(GPIOA, GREEN_1_Pin);
-	  HAL_GPIO_TogglePin(GPIOA, YELLOW_1_Pin);
-	  HAL_Delay(2000);
-	  HAL_GPIO_TogglePin(GPIOA, RED_2_Pin);
-	  HAL_GPIO_TogglePin(GPIOA, YELLOW_1_Pin);
-	  HAL_GPIO_TogglePin(GPIOA, GREEN_2_Pin);
-	  HAL_GPIO_TogglePin(GPIOA, RED_1_Pin);
     /* USER CODE END WHILE */
-
+	  if(counter >= 10) counter = 0;
+	   display7SEG(counter++);
+	   HAL_Delay(1000);
     /* USER CODE BEGIN 3 */
   }
   /* USER CODE END 3 */
@@ -163,20 +169,20 @@ static void MX_GPIO_Init(void)
   GPIO_InitTypeDef GPIO_InitStruct = {0};
 
   /* GPIO Ports Clock Enable */
-  __HAL_RCC_GPIOA_CLK_ENABLE();
+  __HAL_RCC_GPIOB_CLK_ENABLE();
 
   /*Configure GPIO pin Output Level */
-  HAL_GPIO_WritePin(GPIOA, RED_2_Pin|YELLOW_2_Pin|GREEN_2_Pin|RED_1_Pin
-                          |YELLOW_1_Pin|GREEN_1_Pin, GPIO_PIN_RESET);
+  HAL_GPIO_WritePin(GPIOB, GPIO_PIN_0|GPIO_PIN_1|GPIO_PIN_2|GPIO_PIN_3
+                          |GPIO_PIN_4|GPIO_PIN_5|GPIO_PIN_6, GPIO_PIN_RESET);
 
-  /*Configure GPIO pins : RED_2_Pin YELLOW_2_Pin GREEN_2_Pin RED_1_Pin
-                           YELLOW_1_Pin GREEN_1_Pin */
-  GPIO_InitStruct.Pin = RED_2_Pin|YELLOW_2_Pin|GREEN_2_Pin|RED_1_Pin
-                          |YELLOW_1_Pin|GREEN_1_Pin;
+  /*Configure GPIO pins : PB0 PB1 PB2 PB3
+                           PB4 PB5 PB6 */
+  GPIO_InitStruct.Pin = GPIO_PIN_0|GPIO_PIN_1|GPIO_PIN_2|GPIO_PIN_3
+                          |GPIO_PIN_4|GPIO_PIN_5|GPIO_PIN_6;
   GPIO_InitStruct.Mode = GPIO_MODE_OUTPUT_PP;
   GPIO_InitStruct.Pull = GPIO_NOPULL;
   GPIO_InitStruct.Speed = GPIO_SPEED_FREQ_LOW;
-  HAL_GPIO_Init(GPIOA, &GPIO_InitStruct);
+  HAL_GPIO_Init(GPIOB, &GPIO_InitStruct);
 
 }
 
