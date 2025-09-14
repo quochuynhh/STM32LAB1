@@ -1,4 +1,3 @@
-
 /* USER CODE BEGIN Header */
 /**
   ******************************************************************************
@@ -97,15 +96,26 @@ int main(void)
   		  HAL_GPIO_WritePin(GPIOA, GPIO_PIN_0 << i, GPIO_PIN_RESET);
     }
 
+    void setNumberOnClock(int num){
+  	  if( num <0 || num >11) return;
+  	  clearAllClock();
+  	  int i = num+3;
+  	  HAL_GPIO_WritePin(GPIOA, GPIO_PIN_0 << i, GPIO_PIN_SET);
+  	  HAL_Delay(1000);
+    }
+
   while (1)
   {
-    /* USER CODE END WHILE */
 	  for(int i=4; i< 16; i++){
 	  		  HAL_GPIO_WritePin(GPIOA, GPIO_PIN_0 << i, GPIO_PIN_SET);
 	  		  HAL_Delay(1000);
 	  	  }
-	  clearAllClock();
-	  HAL_Delay(1000);
+
+	  	  setNumberOnClock(9);// select led !!
+	  	  clearAllClock();
+	  	  HAL_Delay(1000);
+    /* USER CODE END WHILE */
+
     /* USER CODE BEGIN 3 */
   }
   /* USER CODE END 3 */
